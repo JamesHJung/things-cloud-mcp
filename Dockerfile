@@ -1,4 +1,4 @@
-FROM golang:1.26-alpine AS builder
+FROM golang:1.27-alpine AS builder
 
 # git is what lets the Go toolchain stamp the commit into the binary. Without it
 # the build succeeds silently and the server reports "unknown", which is how the
