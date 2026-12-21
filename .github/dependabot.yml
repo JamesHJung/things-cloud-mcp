@@ -1,0 +1,38 @@
+version: 2
+
+# Weekly and grouped, so a week of releases is one PR and one CI run rather
+# than one per module. Hosted Actions minutes are finite and this repo has no
+# users waiting on a same-day bump.
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    # mcp-go and modernc.org/sqlite carry the transport and the data layer, so
+    # they are left out of the group and each bump gets a PR of its own, with
+    # its own release notes to read, rather than hiding among indirect modules.
+    groups:
+      go-minor-and-patch:
+        update-types: [minor, patch]
+        exclude-patterns:
+          - github.com/mark3labs/mcp-go
+          - modernc.org/sqlite
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # The Dockerfile's golang tag is also the toolchain the govulncheck job scans
+  # (go-version-input in go.yml). When this proposes a new Go minor, move both,
+  # and go.mod, together.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
