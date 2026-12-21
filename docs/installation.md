@@ -5,7 +5,7 @@ Self-host the Things Cloud MCP server to connect Claude (or any MCP-compatible A
 ## Prerequisites
 
 - A [Things 3](https://culturedcode.com/things/) account with Things Cloud sync enabled
-- Either [Go 1.24+](https://go.dev/dl/) to build and run directly, or Docker to
+- Either [Go 1.27+](https://go.dev/dl/) to build and run directly, or Docker to
   run the container
 
 The server is a single static binary with an embedded SQLite database, so it
@@ -102,6 +102,11 @@ services:
   things-mcp:
     build:
       context: https://github.com/JamesHJung/things-cloud-mcp.git#main
+      args:
+        # BuildKit drops .git from a remote git context unless told to keep it,
+        # and without .git the server cannot report which commit it was built
+        # from (things_server_info shows "unknown"). Keep it.
+        BUILDKIT_CONTEXT_KEEP_GIT_DIR: "1"
     container_name: things-mcp
     restart: unless-stopped
     environment:
@@ -120,6 +125,10 @@ services:
       retries: 3
       start_period: 60s   # the initial sync must finish or the process exits
 ```
+
+After a deploy, `things_server_info` should show a commit, not `unknown`. If
+your builder is not BuildKit and ignores that argument, pass the commit by hand
+instead: `args: { VERSION: <short sha> }`.
 
 Put the secrets in a `.env` beside it. On Synology Container Manager, note that
 **Clean —> Build does not reliably replace a running container** — delete the
